@@ -15,10 +15,16 @@ class StateManager:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def create_run(self, workspace_root: str, user_message: str) -> AgentRun:
+    async def create_run(
+        self,
+        workspace_root: str,
+        user_message: str,
+        project_id: uuid.UUID | None = None,
+    ) -> AgentRun:
         run = AgentRun(
             workspace_root=workspace_root,
             user_message=user_message,
+            project_id=project_id,
             status=RunStatus.PENDING,
         )
         self._session.add(run)

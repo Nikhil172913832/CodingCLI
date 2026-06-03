@@ -10,6 +10,7 @@ class CreateRunRequest(BaseModel):
 
     workspace_root: str
     message: str = Field(min_length=1)
+    project_id: uuid.UUID | None = None
 
 
 class RunResponse(BaseModel):

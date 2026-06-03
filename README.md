@@ -35,7 +35,7 @@ curl -s -X POST http://127.0.0.1:8000/v1/runs \
 LLM → StructuredAction → Host Validation → Tool Execution
 ```
 
-See [docs/phase-1-core-runtime.md](docs/phase-1-core-runtime.md) through [docs/phase-8-evaluation.md](docs/phase-8-evaluation.md), and [procedure.md](procedure.md).
+See [docs/phase-1-core-runtime.md](docs/phase-1-core-runtime.md) through [docs/phase-9-hosted-control-plane.md](docs/phase-9-hosted-control-plane.md), and [procedure.md](procedure.md).
 
 Metrics: `GET http://127.0.0.1:8000/metrics`
 

@@ -69,6 +69,15 @@ class Settings(BaseSettings):
     langfuse_secret_key: str | None = Field(default=None, alias="LANGFUSE_SECRET_KEY")
     langfuse_host: str = Field(default="https://cloud.langfuse.com", alias="LANGFUSE_HOST")
     metrics_enabled: bool = Field(default=True, alias="METRICS_ENABLED")
+    auth_required: bool = Field(default=False, alias="AUTH_REQUIRED")
+    jwt_secret: str = Field(
+        default="dev-only-change-me-use-32-plus-chars!!",
+        alias="JWT_SECRET",
+    )
+    jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
+    jwt_expire_minutes: int = Field(default=60 * 24, alias="JWT_EXPIRE_MINUTES")
+    rate_limit_enabled: bool = Field(default=True, alias="RATE_LIMIT_ENABLED")
+    rate_limit_per_minute: int = Field(default=60, alias="RATE_LIMIT_PER_MINUTE")
 
     @model_validator(mode="after")
     def _compat_litellm_model(self) -> "Settings":

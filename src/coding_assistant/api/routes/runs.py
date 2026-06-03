@@ -3,7 +3,11 @@ import uuid
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from coding_assistant.api.control_deps import AuthContext, get_optional_auth, get_project_for_org
 from coding_assistant.api.deps import db_session
+from coding_assistant.control_plane.audit import write_audit
+from coding_assistant.control_plane.budget import BudgetExceeded, check_org_budgets, record_usage
+from coding_assistant.control_plane.rate_limit import RateLimitExceeded, check_rate_limit
 from coding_assistant.api.schemas import (
     ApprovalDecisionRequest,
     ApprovalResponse,
@@ -39,12 +43,42 @@ async def create_run(
     body: CreateRunRequest,
     background_tasks: BackgroundTasks,
     session: AsyncSession = Depends(db_session),
+    auth: AuthContext | None = Depends(get_optional_auth),
 ) -> RunResponse:
+    if auth and auth.organization:
+        try:
+            await check_rate_limit(str(auth.organization.id))
+            await check_org_budgets(session, auth.organization)
+        except RateLimitExceeded as exc:
+            raise HTTPException(status_code=429, detail=str(exc)) from exc
+        except BudgetExceeded as exc:
+            raise HTTPException(status_code=402, detail=str(exc)) from exc
+
+    project_id = body.project_id
+    if project_id and auth and auth.organization:
+        await get_project_for_org(project_id, auth.organization.id, session)
+
     state_manager = StateManager(session)
-    run = await state_manager.create_run(body.workspace_root, body.message)
+    run = await state_manager.create_run(body.workspace_root, body.message, project_id=project_id)
     run.status = RunStatus.RUNNING
     await session.commit()
     await session.refresh(run)
+
+    if auth and auth.organization:
+        await record_usage(
+            session,
+            organization_id=auth.organization.id,
+            project_id=project_id,
+            run_id=run.id,
+        )
+        await write_audit(
+            session,
+            organization_id=auth.organization.id,
+            user_id=auth.user.id,
+            action="run.create",
+            resource_type="run",
+            resource_id=str(run.id),
+        )
 
     settings = get_settings()
     background_tasks.add_task(
