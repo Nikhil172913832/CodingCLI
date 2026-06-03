@@ -66,6 +66,10 @@ async def handle_approval_request(workspace_root: Path, args: dict[str, Any]) ->
     return await execute_registered_tool("approval_request", workspace_root, args)
 
 
+async def handle_mcp_invoke(workspace_root: Path, args: dict[str, Any]) -> dict[str, Any]:
+    return await execute_registered_tool("mcp_invoke", workspace_root, args)
+
+
 HANDLERS = {
     "read_file": handle_read_file,
     "grep": handle_grep,
@@ -74,4 +78,5 @@ HANDLERS = {
     "run_tests": handle_run_tests,
     "lint": handle_lint,
     "approval_request": handle_approval_request,
+    "mcp_invoke": handle_mcp_invoke,
 }

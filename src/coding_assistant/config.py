@@ -78,6 +78,9 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = Field(default=60 * 24, alias="JWT_EXPIRE_MINUTES")
     rate_limit_enabled: bool = Field(default=True, alias="RATE_LIMIT_ENABLED")
     rate_limit_per_minute: int = Field(default=60, alias="RATE_LIMIT_PER_MINUTE")
+    mcp_enabled: bool = Field(default=True, alias="MCP_ENABLED")
+    mcp_use_stubs: bool = Field(default=True, alias="MCP_USE_STUBS")
+    mcp_agent_tools_enabled: bool = Field(default=False, alias="MCP_AGENT_TOOLS_ENABLED")
 
     @model_validator(mode="after")
     def _compat_litellm_model(self) -> "Settings":

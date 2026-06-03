@@ -11,6 +11,7 @@ from coding_assistant.tools.outputs import (
     GrepOutput,
     LintIssue,
     LintOutput,
+    McpInvokeOutput,
     ReadFileOutput,
     RunTestsOutput,
     SearchCodeOutput,
@@ -21,6 +22,7 @@ from coding_assistant.tools.schemas import (
     ApprovalRequestInput,
     GrepInput,
     LintInput,
+    McpInvokeInput,
     ReadFileInput,
     RunTestsInput,
     SearchCodeInput,
@@ -158,6 +160,39 @@ async def lint_handler(workspace_root: Path, data: LintInput) -> LintOutput:
                 )
     status = "ok" if not issues else "issues_found"
     return LintOutput(status=status, issue_count=len(issues), issues=issues)
+
+
+async def mcp_invoke_handler(workspace_root: Path, data: McpInvokeInput) -> McpInvokeOutput:
+    from coding_assistant.config import get_settings
+
+    _ = workspace_root
+    inp = data if isinstance(data, McpInvokeInput) else McpInvokeInput.model_validate(data)
+    settings = get_settings()
+    if not settings.mcp_enabled:
+        return McpInvokeOutput(
+            connector=inp.connector,
+            tool=inp.tool,
+            success=False,
+            error="MCP disabled",
+        )
+
+    from coding_assistant.mcp.runner import McpRunner
+
+    result = await McpRunner().invoke(inp.connector, inp.tool, inp.arguments)
+    if result.approval_required:
+        from coding_assistant.tools.errors import ApprovalRequiredError
+
+        raise ApprovalRequiredError(
+            result.approval_action_type or "mcp_write",
+            result.output or {},
+        )
+    return McpInvokeOutput(
+        connector=result.connector,
+        tool=result.tool,
+        success=result.success,
+        output=result.output,
+        error=result.error,
+    )
 
 
 async def approval_request_handler(

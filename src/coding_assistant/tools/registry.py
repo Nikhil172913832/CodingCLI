@@ -1,9 +1,11 @@
 from coding_assistant.tools.base import RegisteredTool
+from coding_assistant.config import get_settings
 from coding_assistant.tools.builtin import (
     apply_patch_handler,
     approval_request_handler,
     grep_handler,
     lint_handler,
+    mcp_invoke_handler,
     read_file_handler,
     run_tests_handler,
     search_code_handler,
@@ -13,6 +15,7 @@ from coding_assistant.tools.schemas import (
     ApprovalRequestInput,
     GrepInput,
     LintInput,
+    McpInvokeInput,
     ReadFileInput,
     RunTestsInput,
     SearchCodeInput,
@@ -24,6 +27,7 @@ from coding_assistant.tools.outputs import (
     ApprovalRequestOutput,
     GrepOutput,
     LintOutput,
+    McpInvokeOutput,
     ReadFileOutput,
     RunTestsOutput,
     SearchCodeOutput,
@@ -79,7 +83,21 @@ REGISTERED_TOOLS: dict[ToolName, RegisteredTool] = {
         output_model=ApprovalRequestOutput,
         handler=approval_request_handler,
     ),
+    "mcp_invoke": RegisteredTool(
+        name="mcp_invoke",
+        description="Invoke a curated MCP connector (GitHub, Linear, Slack, etc.). Writes need approval.",
+        input_model=McpInvokeInput,
+        output_model=McpInvokeOutput,
+        handler=mcp_invoke_handler,
+    ),
 }
+
+
+def _iter_tools():
+    for name, tool in REGISTERED_TOOLS.items():
+        if name == "mcp_invoke" and not get_settings().mcp_agent_tools_enabled:
+            continue
+        yield tool
 
 
 def get_registered_tool(name: str) -> RegisteredTool | None:
@@ -89,7 +107,7 @@ def get_registered_tool(name: str) -> RegisteredTool | None:
 
 
 def list_tools() -> list[ToolDefinition]:
-    return [tool.definition() for tool in REGISTERED_TOOLS.values()]
+    return [tool.definition() for tool in _iter_tools()]
 
 
 def get_tool(name: str) -> ToolDefinition | None:
@@ -98,7 +116,7 @@ def get_tool(name: str) -> ToolDefinition | None:
 
 
 def tool_names() -> list[str]:
-    return list(REGISTERED_TOOLS.keys())
+    return [tool.name for tool in _iter_tools()]
 
 
 def openai_tool_specs() -> list[dict]:

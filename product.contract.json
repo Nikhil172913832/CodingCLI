@@ -33,7 +33,8 @@
     "refactoring": { "supported": true, "mvp": true },
     "patch_generation": { "supported": true, "mvp": true },
     "test_execution": { "supported": true, "mvp": true },
-    "documentation_generation": { "supported": true, "mvp": true }
+    "documentation_generation": { "supported": true, "mvp": true },
+    "mcp_integrations": { "supported": true, "mvp": false, "opt_in": true }
   },
   "explicitly_unsupported": {
     "automatic_deployment": true,
@@ -60,7 +61,6 @@
     "approval_request"
   ],
   "deferred": [
-    "mcp_integrations",
     "multi_agent_swarms",
     "firecracker_microvms",
     "full_multi_tenant_saas"

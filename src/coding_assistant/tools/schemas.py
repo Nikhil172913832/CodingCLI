@@ -73,6 +73,14 @@ class ApprovalRequestInput(BaseModel):
     details: dict[str, Any] = Field(default_factory=dict)
 
 
+class McpInvokeInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    connector: str
+    tool: str
+    arguments: dict[str, Any] = Field(default_factory=dict)
+
+
 ToolName = Literal[
     "read_file",
     "grep",
@@ -81,4 +89,5 @@ ToolName = Literal[
     "run_tests",
     "lint",
     "approval_request",
+    "mcp_invoke",
 ]

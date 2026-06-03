@@ -94,6 +94,16 @@ class ApprovalRequestOutput(BaseModel):
     reason: str
 
 
+class McpInvokeOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    connector: str
+    tool: str
+    success: bool
+    output: dict | None = None
+    error: str | None = None
+
+
 def serialize_output(model: BaseModel) -> dict[str, Any]:
     """Canonical JSON-serializable dict for tool results."""
     return model.model_dump(mode="json")

@@ -35,4 +35,12 @@ def action_type_for_tool(tool_name: str, arguments: dict[str, Any]) -> str | Non
         if ".." in path:
             return "destructive_file_write"
 
+    if tool_name == "mcp_invoke":
+        from coding_assistant.mcp.policy import approval_action_type, tool_requires_approval
+
+        connector = str(arguments.get("connector", ""))
+        mcp_tool = str(arguments.get("tool", ""))
+        if tool_requires_approval(connector, mcp_tool):
+            return approval_action_type(connector, mcp_tool)
+
     return None
