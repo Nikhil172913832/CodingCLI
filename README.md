@@ -1,4 +1,4 @@
-# Coding Assistant — Core Runtime (Phase 1)
+# Coding Assistant
 
 Hybrid coding assistant with a LangGraph orchestration loop, structured tool execution, and FastAPI control-plane API.
 
