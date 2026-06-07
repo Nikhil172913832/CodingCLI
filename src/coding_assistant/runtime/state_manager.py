@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from coding_assistant.db.models import AgentRun, RunCheckpoint, RunMessage, RunStatus, ToolCallRecord
 from coding_assistant.runtime.types import AgentGraphState, ToolResult
+from coding_assistant.util.sanitize import sanitize_for_storage
 from coding_assistant.services.redis_client import cache_run_state, get_cached_run_state
 
 
@@ -110,8 +111,8 @@ class StateManager:
         record = ToolCallRecord(
             run_id=run_id,
             tool_name=result.tool,
-            arguments=result.arguments,
-            result=result.output,
+            arguments=sanitize_for_storage(result.arguments),
+            result=sanitize_for_storage(result.output),
             success=result.success,
         )
         self._session.add(record)

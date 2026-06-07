@@ -39,6 +39,7 @@
   },
   "fallback_chain": [
     "openai/gpt-4o-mini",
-    "anthropic/claude-3-5-haiku-latest"
+    "anthropic/claude-3-5-haiku-latest",
+    "gemini/gemini-2.0-flash"
   ]
 }

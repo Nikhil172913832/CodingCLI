@@ -67,7 +67,17 @@ Single-model dev mode: set `ROUTING_DEFAULT_MODEL` (or legacy `LITELLM_MODEL`) t
 
 ## Supported providers (via LiteLLM)
 
-OpenAI, Anthropic, Gemini, OpenRouter, and local models — any LiteLLM model id in `tiers` or `fallback_chain`.
+OpenAI, Anthropic, **Gemini**, OpenRouter, and local models — any LiteLLM model id in `tiers` or `fallback_chain`.
+
+### Gemini setup
+
+| Env | Purpose |
+| --- | ------- |
+| `GEMINI_API_KEY` or `GOOGLE_API_KEY` | Google AI / Vertex key for LiteLLM |
+| `ROUTING_CONFIG_PATH=routing.config.gemini.json` | Gemini-first tier map (optional) |
+| `ROUTING_DEFAULT_MODEL=gemini/gemini-2.0-flash` | Single-model override (optional) |
+
+Keys from `.env` are synced into the process environment on server startup (`routing/credentials.py`) so LiteLLM can authenticate without exporting variables manually.
 
 ## Next: Phase 3
 

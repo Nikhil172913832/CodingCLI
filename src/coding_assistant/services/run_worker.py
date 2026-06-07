@@ -27,12 +27,13 @@ async def execute_run_background(
         try:
             await runtime.run(run_id, workspace_root, message, max_iterations)
         except Exception as exc:
+            await session.rollback()
             run = await state_manager.get_run(run_id)
             if run:
                 from coding_assistant.db.models import RunStatus
 
                 run.status = RunStatus.FAILED
-                run.error = str(exc)
+                run.error = str(exc)[:2000]
                 await session.commit()
 
     await _with_runtime(_run)
@@ -47,12 +48,13 @@ async def resume_run_background(
         try:
             await runtime.resume_after_approval(run_id, approval_id, approved)
         except Exception as exc:
+            await session.rollback()
             run = await state_manager.get_run(run_id)
             if run:
                 from coding_assistant.db.models import RunStatus
 
                 run.status = RunStatus.FAILED
-                run.error = str(exc)
+                run.error = str(exc)[:2000]
                 await session.commit()
 
     await _with_runtime(_resume)

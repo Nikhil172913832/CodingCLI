@@ -53,5 +53,16 @@ async def test_grep_finds_pattern(tmp_path):
     assert result["match_count"] >= 1
 
 
+@pytest.mark.asyncio
+async def test_grep_skips_pycache(tmp_path):
+    (tmp_path / "main.py").write_text("needle here\n", encoding="utf-8")
+    cache = tmp_path / "__pycache__"
+    cache.mkdir()
+    (cache / "main.cpython-312.pyc").write_bytes(b"\x00needle\xff")
+    result = await handle_grep(tmp_path, {"pattern": "needle"})
+    paths = {m["path"] for m in result["matches"]}
+    assert paths == {"main.py"}
+
+
 def test_allowed_test_commands_non_empty():
     assert "pytest -q" in ALLOWED_TEST_COMMANDS

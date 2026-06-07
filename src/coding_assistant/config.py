@@ -35,6 +35,16 @@ class Settings(BaseSettings):
     )
     openai_api_key: str | None = Field(default=None, alias="OPENAI_API_KEY")
     anthropic_api_key: str | None = Field(default=None, alias="ANTHROPIC_API_KEY")
+    gemini_api_key: str | None = Field(
+        default=None,
+        alias="GEMINI_API_KEY",
+        description="Google Gemini API key (LiteLLM provider gemini/).",
+    )
+    google_api_key: str | None = Field(
+        default=None,
+        alias="GOOGLE_API_KEY",
+        description="Alias for GEMINI_API_KEY accepted by LiteLLM.",
+    )
     workspace_root: Path = Field(default=Path("/tmp/workspace"), alias="WORKSPACE_ROOT")
     max_agent_iterations: int = Field(default=10, alias="MAX_AGENT_ITERATIONS")
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
@@ -81,6 +91,18 @@ class Settings(BaseSettings):
     mcp_enabled: bool = Field(default=True, alias="MCP_ENABLED")
     mcp_use_stubs: bool = Field(default=True, alias="MCP_USE_STUBS")
     mcp_agent_tools_enabled: bool = Field(default=False, alias="MCP_AGENT_TOOLS_ENABLED")
+    chat_api_base_url: str = Field(
+        default="http://127.0.0.1:8000",
+        alias="CHAT_API_BASE_URL",
+        description="Base URL for `coding-assistant chat` (running serve instance).",
+    )
+    chat_api_token: str | None = Field(
+        default=None,
+        alias="CHAT_API_TOKEN",
+        description="Optional Bearer token when AUTH_REQUIRED=true.",
+    )
+    chat_poll_interval_seconds: float = Field(default=1.0, alias="CHAT_POLL_INTERVAL_SECONDS")
+    chat_run_timeout_seconds: int = Field(default=300, alias="CHAT_RUN_TIMEOUT_SECONDS")
 
     @model_validator(mode="after")
     def _compat_litellm_model(self) -> "Settings":

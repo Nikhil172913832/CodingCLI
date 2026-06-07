@@ -31,7 +31,8 @@ def routing_config(tmp_path):
 
 
 @pytest.fixture(autouse=True)
-def _reset_router():
+def _reset_router(monkeypatch):
+    monkeypatch.setenv("ROUTING_DEFAULT_MODEL", "")
     reset_router()
     get_settings.cache_clear()
     yield

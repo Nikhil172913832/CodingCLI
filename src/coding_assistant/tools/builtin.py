@@ -45,12 +45,17 @@ async def grep_handler(workspace_root: Path, data: GrepInput) -> GrepOutput:
     pattern = re.compile(data.pattern)
     matches: list[GrepMatch] = []
     files = [search_root] if search_root.is_file() else search_root.rglob("*")
+    skip_suffixes = {".pyc", ".pyo", ".so", ".dll", ".exe", ".bin"}
     for file_path in files:
         if not file_path.is_file():
+            continue
+        if "__pycache__" in file_path.parts or file_path.suffix.lower() in skip_suffixes:
             continue
         try:
             text = file_path.read_text(encoding="utf-8", errors="replace")
         except OSError:
+            continue
+        if "\x00" in text:
             continue
         for line_no, line in enumerate(text.splitlines(), start=1):
             if pattern.search(line):
